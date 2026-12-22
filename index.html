@@ -1,382 +1,89 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bet Arbitražni Kalkulator</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #111317;
-      --bg-card: #1a1d24;
-      --bg-input: #0d0f12;
-      --lime: #b8e600;
-      --lime-hover: #a3cc00;
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
-      --border: #2c313c;
-      --danger: #ff4d4d;
-      --success: #b8e600;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      background-image: radial-gradient(circle at top right, #1f242d 0%, #111317 60%);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .app-wrapper {
-      width: 100%;
-      max-width: 480px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
-    }
-
-    /* Top Header u stilu sajta */
-    .top-bar {
-      background-color: #0d0f12;
-      padding: 14px 20px;
-      border-bottom: 2px solid var(--lime);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand span {
-      color: var(--lime);
-    }
-
-    .badge-tag {
-      background-color: var(--lime);
-      color: #000000;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .content {
-      padding: 20px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text-main);
-      font-size: 1.05rem;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input:focus {
-      border-color: var(--lime);
-    }
-
-    /* Dugmad za zaokruživanje */
-    .round-options {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .round-btn {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 4px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .round-btn:hover {
-      border-color: var(--lime);
-      color: var(--text-main);
-    }
-
-    .round-btn.active {
-      background-color: var(--lime);
-      color: #000000;
-      border-color: var(--lime);
-      font-weight: 700;
-    }
-
-    /* Status traka */
-    .status-box {
-      padding: 10px 14px;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      text-align: center;
-      margin-bottom: 16px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .status-arb {
-      background-color: rgba(184, 230, 0, 0.12);
-      border-color: var(--lime);
-      color: var(--lime);
-    }
-
-    .status-no-arb {
-      background-color: rgba(255, 77, 77, 0.12);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    /* Kartice za raspodelu uloga */
-    .stakes-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .stake-card {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--lime);
-      border-radius: 6px;
-      padding: 12px;
-    }
-
-    .stake-card .title {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
-    .stake-card .amount {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .stake-card .sub-info {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
-    }
-
-    .sub-info strong {
-      color: var(--text-main);
-    }
-
-    /* Rezime profita */
-    .summary-box {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px 14px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      font-size: 0.88rem;
-      border-bottom: 1px solid #1f232b;
-    }
-
-    .summary-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .summary-row:first-child {
-      padding-top: 0;
-    }
-
-    .val-pos {
-      color: var(--lime);
-      font-weight: 700;
-    }
-
-    .val-neg {
-      color: var(--danger);
-      font-weight: 700;
-    }
-
-    .val-neutral {
-      color: var(--text-main);
-      font-weight: 700;
-    }
-
-    .btn-reset {
-      width: 100%;
-      margin-top: 14px;
-      padding: 11px;
-      background-color: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-reset:hover {
-      background-color: var(--lime);
-      color: #000000;
-      border-color: var(--lime);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bet Arbitražni Kalkulator</title>
+<style>
+:root{--bg:#111317;--card:#1a1d24;--inp:#0d0f12;--lime:#b8e600;--txt:#fff;--mut:#9ca3af;--brd:#2c313c;--red:#ff4d4d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{width:100%;max-width:460px;background:var(--card);border:1px solid var(--brd);border-radius:10px;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.6)}
+.top{background:var(--inp);padding:14px 20px;border-bottom:2px solid var(--lime);display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:1.3rem;font-weight:800;text-transform:uppercase}.brand span{color:var(--lime)}
+.tag{background:var(--lime);color:#000;font-size:.7rem;font-weight:800;padding:4px 8px;border-radius:4px;text-transform:uppercase}
+.pad{padding:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.fg{margin-bottom:14px}
+label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+input{width:100%;padding:12px;background:var(--inp);border:1px solid var(--brd);border-radius:6px;color:var(--txt);font-size:1.05rem;font-weight:600;outline:none}
+input:focus{border-color:var(--lime)}
+.r-opt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.r-btn{background:var(--inp);border:1px solid var(--brd);color:var(--mut);padding:8px 4px;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer}
+.r-btn.active{background:var(--lime);color:#000;border-color:var(--lime);font-weight:700}
+.stat{padding:10px;border-radius:6px;font-size:.85rem;font-weight:700;text-align:center;margin-bottom:16px;background:var(--inp);border:1px solid var(--brd);color:var(--mut)}
+.stat.ok{background:rgba(184,230,0,.12);border-color:var(--lime);color:var(--lime)}
+.stat.no{background:rgba(255,77,77,.12);border-color:var(--red);color:var(--red)}
+.scard{background:var(--inp);border:1px solid var(--brd);border-left:3px solid var(--lime);border-radius:6px;padding:12px}
+.scard .t{font-size:.72rem;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.scard .amt{font-size:1.5rem;font-weight:800}
+.scard .sub{font-size:.78rem;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px solid var(--brd);line-height:1.4}
+.sum{background:var(--inp);border:1px solid var(--brd);border-radius:6px;padding:12px 14px}
+.row{display:flex;justify-content:space-between;padding:6px 0;font-size:.88rem;border-bottom:1px solid #1f232b}
+.row:last-child{border-bottom:none;padding-bottom:0}.row:first-child{padding-top:0}
+.pos{color:var(--lime);font-weight:700}.neg{color:var(--red);font-weight:700}.neu{color:var(--txt);font-weight:700}
+.rst{width:100%;margin-top:14px;padding:11px;background:transparent;border:1px solid var(--brd);color:var(--mut);border-radius:6px;font-size:.85rem;font-weight:600;text-transform:uppercase;cursor:pointer}
+.rst:hover{background:var(--lime);color:#000;border-color:var(--lime)}
+</style>
 </head>
 <body>
-
-  <div class="app-wrapper">
-    <div class="top-bar">
-      <div class="brand">BET <span>KALKULATOR</span></div>
-      <div class="badge-tag">Arbitraža 2 Ishoda</div>
+<div class="box">
+  <div class="top"><div class="brand">BET <span>KALKULATOR</span></div><div class="tag">Arbitraža 2 Ishoda</div></div>
+  <div class="pad">
+    <div class="g2">
+      <div><label>Kvota 1</label><input type="text" inputmode="decimal" id="k1" value="2.11" oninput="calc()"></div>
+      <div><label>Kvota 2</label><input type="text" inputmode="decimal" id="k2" value="2.05" oninput="calc()"></div>
     </div>
-
-    <div class="content">
-      <div class="grid-2">
-        <div>
-          <label for="odds1">Kvota 1</label>
-          <input type="number" id="odds1" step="0.01" min="1.01" value="2.10" placeholder="npr. 2.10">
-        </div>
-        <div>
-          <label for="odds2">Kvota 2</label>
-          <input type="number" id="odds2" step="0.01" min="1.01" value="2.05" placeholder="npr. 2.05">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="stake">Planirani ukupan ulog</label>
-        <input type="number" id="stake" step="10" min="1" value="1000" placeholder="npr. 1000">
-      </div>
-
-      <label>Zaokruživanje uloga</label>
-      <div class="round-options">
-        <button type="button" class="round-btn" data-round="0">Tačno</button>
-        <button type="button" class="round-btn active" data-round="10">Na 10</button>
-        <button type="button" class="round-btn" data-round="50">Na 50</button>
-        <button type="button" class="round-btn" data-round="100">Na 100</button>
-      </div>
-
-      <div id="statusBox" class="status-box">Unesite kvote i ulog</div>
-
-      <div class="stakes-grid">
-        <div class="stake-card">
-          <div class="title">Ulog na Kvotu 1</div>
-          <div class="amount" id="stake1">0</div>
-          <div class="sub-info">
-            Isplata: <strong id="payout1">0</strong><br>
-            Profit: <span id="profit1" class="val-neutral">0</span>
-          </div>
-        </div>
-
-        <div class="stake-card">
-          <div class="title">Ulog na Kvotu 2</div>
-          <div class="amount" id="stake2">0</div>
-          <div class="sub-info">
-            Isplata: <strong id="payout2">0</strong><br>
-            Profit: <span id="profit2" class="val-neutral">0</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="summary-box">
-        <div class="summary-row">
-          <span>Stvarni ukupan ulog:</span>
-          <span class="val-neutral" id="actualStake">0</span>
-        </div>
-        <div class="summary-row">
-          <span>Minimalni garantovani profit:</span>
-          <span class="val-neutral" id="minProfit">0</span>
-        </div>
-        <div class="summary-row">
-          <span>Procenat profita (ROI):</span>
-          <span class="val-neutral" id="roi">0.00%</span>
-        </div>
-      </div>
-
-      <button type="button" class="btn-reset" onclick="resetCalc()">Resetuj polja</button>
+    <div class="fg"><label>Planirani ukupan ulog</label><input type="text" inputmode="decimal" id="u" value="5000" oninput="calc()"></div>
+    <label>Zaokruživanje uloga</label>
+    <div class="r-opt">
+      <button type="button" class="r-btn" onclick="setR(0,this)">Tačno</button>
+      <button type="button" class="r-btn active" onclick="setR(10,this)">Na 10</button>
+      <button type="button" class="r-btn" onclick="setR(50,this)">Na 50</button>
+      <button type="button" class="r-btn" onclick="setR(100,this)">Na 100</button>
     </div>
+    <div id="st" class="stat">Unesite kvote i ulog</div>
+    <div class="g2">
+      <div class="scard"><div class="t">Ulog na Kvotu 1</div><div class="amt" id="s1">0</div><div class="sub">Isplata: <b id="p1">0</b><br>Profit: <span id="pr1" class="neu">0</span></div></div>
+      <div class="scard"><div class="t">Ulog na Kvotu 2</div><div class="amt" id="s2">0</div><div class="sub">Isplata: <b id="p2">0</b><br>Profit: <span id="pr2" class="neu">0</span></div></div>
+    </div>
+    <div class="sum">
+      <div class="row"><span>Stvarni ukupan ulog:</span><span class="neu" id="tot">0</span></div>
+      <div class="row"><span>Minimalni garantovani profit:</span><span class="neu" id="minp">0</span></div>
+      <div class="row"><span>Procenat profita (ROI):</span><span class="neu" id="roi">0.00%</span></div>
+    </div>
+    <button type="button" class="rst" onclick="rst()">Resetuj polja</button>
   </div>
-
-  <script>
-    const odds1Input = document.getElementById('odds1');
-    const odds2Input = document.getElementById('odds2');
-    const stakeInput = document.getElementById('stake');
-    const roundButtons = document.querySelectorAll('.round-btn');
-
-    const statusBox = document.getElementById('statusBox');
-    const stake1El = document.getElementById('stake1');
-    const stake2El = document.getElementById('stake2');
-    const payout1El = document.getElementById('payout1');
-    const payout2El = document.getElementById('payout2');
-    const profit1El = document.getElementById('profit1');
-    const profit2El = document.getElementById('profit2');
-    const actualStakeEl = document.getElementById('actualStake');
+</div>
+<script>
+let step=10;
+const g=id=>document.getElementById(id);
+function setR(s,b){step=s;document.querySelectorAll('.r-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');calc();}
+function setPr(el,v){el.textContent=(v>=0?'+':'')+v.toFixed(2);el.className=v>0?'pos':(v<0?'neg':'neu');}
+function calc(){
+  const k1=parseFloat(g('k1').value.replace(',','.')),k2=parseFloat(g('k2').value.replace(',','.')),u=parseFloat(g('u').value.replace(',','.'));
+  if(!k1||!k2||!u||k1<=1||k2<=1||u<=0){g('st').textContent='Unesite validne kvote (> 1.00) i ulog';g('st').className='stat';['s1','s2','p1','p2','pr1','pr2','tot','minp'].forEach(i=>g(i).textContent='0');g('roi').textContent='0.00%';return;}
+  const i1=1/k1,i2=1/k2,m=(i1+i2)*100,r1=(u*i1)/(i1+i2),r2=u-r1,ex=step===0;
+  const s1=ex?r1:Math.round(r1/step)*step,s2=ex?r2:Math.round(r2/step)*step,tot=s1+s2,p1=s1*k1,p2=s2*k2,pr1=p1-tot,pr2=p2-tot,mp=Math.min(pr1,pr2),roi=tot>0?(mp/tot)*100:0;
+  g('s1').textContent=ex?s1.toFixed(2):s1;g('s2').textContent=ex?s2.toFixed(2):s2;g('p1').textContent=p1.toFixed(2);g('p2').textContent=p2.toFixed(2);
+  setPr(g('pr1'),pr1);setPr(g('pr2'),pr2);g('tot').textContent=ex?tot.toFixed(2):tot;setPr(g('minp'),mp);
+  g('roi').textContent=(roi>=0?'+':'')+roi.toFixed(2)+'%';g('roi').className=roi>0?'pos':(roi<0?'neg':'neu');
+  if(m<100&&mp>0){g('st').textContent='ARBITRAŽA AKTIVNA • Tržište: '+m.toFixed(2)+'%';g('st').className='stat ok';}
+  else if(m<100&&mp<=0){g('st').textContent='PAŽNJA • Zbog zaokruživanja jedan ishod ide u minus';g('st').className='stat no';}
+  else{g('st').textContent='NEMA ARBITRAŽE • Tržište: '+m.toFixed(2)+'%';g('st').className='stat no';}
+}
+function rst(){g('k1').value='';g('k2').value='';g('u').value='';calc();}
+calc();
+</script>
+</body>
+</html>
